@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZUC Reservations · Zhingalala's Unlimited Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#8e0f14; --red-2:#6d0a0e; --red-3:#b3161c; --gold:#e9c46a; --gold-2:#c9a227;
+    --cream:#fbf1dc; --ink:#2a1a12; --green:#2e7d32; --muted:#8a6d5a; --card:#fffaf0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(ellipse at top,#a3141a 0%,#7a0c10 45%,#4e0609 100%) fixed;min-height:100vh}
+  header{text-align:center;padding:28px 16px 8px;color:var(--cream)}
+  header .small{letter-spacing:.18em;font-weight:700;font-size:15px;color:var(--gold)}
+  header h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:56px;margin:0;line-height:1;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  header .ed{display:inline-block;background:#7cc243;color:#2b2a6b;font-weight:700;font-size:12px;padding:3px 14px;margin-top:6px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+  main{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
+
+  .hero{display:grid;grid-template-columns:280px 1fr;gap:16px;margin:18px 0}
+  .card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);border:1px solid rgba(233,196,106,.5)}
+  .goal{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ring{position:relative;width:200px;height:200px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .num b{font-size:56px;line-height:1;color:var(--red)}
+  .ring .num span{font-size:13px;color:var(--muted)}
+  .goal .lbl{font-weight:600;margin-top:8px}
+  .goal .left{font-size:13px;color:var(--muted)}
+
+  .days{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .day h3{margin:0 0 2px;font-size:14px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .day .big{font-size:48px;font-weight:700;color:var(--red);line-height:1.1}
+  .day .big small{font-size:15px;color:var(--muted);font-weight:500}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .stat{background:#fff;border:1px solid #f0dfc0;border-radius:10px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .stat>span{font-size:11px;color:var(--muted)}
+  .totals{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .totals .stat{background:var(--red-2);color:var(--cream);border-color:var(--gold-2)}
+  .totals .stat>span{color:var(--gold)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 10px}
+  .tabs{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
+  .tabs button{border:0;background:transparent;color:var(--cream);padding:8px 16px;border-radius:999px;font:600 14px Poppins;cursor:pointer}
+  .tabs button.on{background:var(--gold);color:var(--red-2)}
+  .search{flex:1;min-width:180px;padding:10px 14px;border-radius:999px;border:0;font:14px Poppins}
+  .btn{border:0;border-radius:999px;padding:10px 18px;font:600 14px Poppins;cursor:pointer}
+  .btn.gold{background:linear-gradient(#f4d27e,#d6a93a);color:var(--red-2)}
+  .btn.red{background:var(--red-3);color:#fff}
+  .btn.ghost{background:transparent;border:1px solid #d9c49a;color:var(--ink)}
+  .btn.sm{padding:6px 12px;font-size:12px}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px;border-bottom:2px solid #eedcb8}
+  td{padding:10px 8px;border-bottom:1px solid #f1e5cc;vertical-align:middle}
+  tr.cancelled td{opacity:.45;text-decoration:line-through}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600}
+  .pill.Confirmed{background:#e3f3e4;color:var(--green)}
+  .pill.Pending{background:#fff3d6;color:#9a6b00}
+  .pill.Cancelled{background:#f6dcdc;color:#a01818}
+  .veg{color:var(--green);font-weight:600}.nv{color:#b3161c;font-weight:600}
+  td a{color:inherit}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .actions{white-space:nowrap}
+
+  dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  dialog::backdrop{background:rgba(40,0,0,.6)}
+  .dlg-h{background:var(--red);color:var(--cream);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+  .dlg-h h2{margin:0;font-size:18px}
+  .dlg-b{padding:18px 20px;background:var(--card)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid .full{grid-column:1/-1}
+  label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+  input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #dcc79f;font:14px Poppins;background:#fff}
+  textarea{resize:vertical}
+  .paste{background:#fff7e3;border:1px dashed var(--gold-2);border-radius:12px;padding:10px;margin-bottom:14px}
+  .paste textarea{min-height:90px;font-size:13px}
+  .seg{display:flex;gap:6px}
+  .seg label{flex:1;margin:0;text-align:center;padding:8px;border:1px solid #dcc79f;border-radius:10px;cursor:pointer;background:#fff;color:var(--ink);font-size:13px}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700}
+  .seg label:has(input:checked){background:var(--gold);border-color:var(--gold-2)}
+  .dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;background:var(--card);border-top:1px solid #f0dfc0}
+  .hint{font-size:12px;color:var(--muted)}
+
+  .lock{max-width:360px;margin:60px auto;text-align:center}
+  .lock input{text-align:center;font-size:22px;letter-spacing:.3em;margin:12px 0}
+  .err{color:#b3161c;font-size:13px;min-height:18px}
+  .sync{color:var(--cream);opacity:.7;font-size:12px;text-align:right;margin-top:6px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1d1d;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  @media(max-width:760px){
+    header h1{font-size:44px}
+    .hero{grid-template-columns:1fr}
+    .days{grid-template-columns:1fr}
+    .totals{grid-template-columns:repeat(2,1fr)}
+    .hide-m{display:none}
+    td,th{padding:8px 5px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="small">ZHINGALALA'S UNLIMITED</div>
+  <h1>Christmas</h1>
+  <div class="ed">EDITION 4 · RESERVATIONS</div>
+</header>
+
+<main>
+  <!-- PIN gate -->
+  <section id="lockView" class="card lock" hidden>
+    <h2 style="margin:0">Staff access</h2>
+    <p class="hint">Enter the team PIN to view and add reservations.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+    <div class="err" id="pinErr"></div>
+    <button class="btn red" id="pinBtn" style="width:100%">Unlock</button>
+  </section>
+
+  <div id="appView" hidden>
+    <section class="hero">
+      <div class="card goal">
+        <div class="ring">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="#f1e3c6" stroke-width="16"/>
+            <circle id="ringArc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .8s"/>
+            <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b3161c"/><stop offset="1" stop-color="#e9c46a"/></linearGradient></defs>
+          </svg>
+          <div class="num"><b id="totalRes">0</b><span>of <span id="goalLbl">100</span> reservations</span></div>
+        </div>
+        <div class="lbl">Total Reservations</div>
+        <div class="left" id="goalLeft"></div>
+      </div>
+
+      <div class="days" id="days"></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <input class="search" id="search" placeholder="Search name or mobile…">
+      <button class="btn gold" id="addBtn">+ New reservation</button>
+    </div>
+
+    <section class="card" style="padding:8px 8px 4px;overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th>Guest</th><th>Date</th><th>Meal</th><th>Pax</th><th class="hide-m">Mobile</th><th class="hide-m">Advance</th><th>Status</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <div class="sync" id="sync"></div>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <div class="dlg-h"><h2 id="dlgTitle">New reservation</h2><button class="btn sm ghost" value="cancel" style="color:#fff;border-color:#fff8">✕</button></div>
+    <div class="dlg-b">
+      <div class="paste">
+        <label>Quick fill: paste the WhatsApp booking message</label>
+        <textarea id="pasteBox" placeholder="-Date- 25/12&#10;-Guest name- …&#10;-Total Pax-4 nonveg-04&#10;-Dinner Time- 9:30&#10;-Mobile number- …&#10;-Booking adv- 2000/-&#10;Confirm"></textarea>
+        <div class="hint" id="pasteHint">Fields below fill in automatically. Check them, then save.</div>
+      </div>
+      <input type="hidden" name="id">
+      <div class="grid">
+        <div class="full"><label>Guest name *</label><input name="guest_name" required></div>
+        <div class="full"><label>Date *</label><div class="seg" id="dateSeg"></div></div>
+        <div class="full"><label>Meal</label>
+          <div class="seg">
+            <label><input type="radio" name="meal" value="Lunch"><span>Lunch</span></label>
+            <label><input type="radio" name="meal" value="Dinner" checked><span>Dinner</span></label>
+          </div>
+        </div>
+        <div><label>Veg pax (₹899)</label><input name="veg_pax" type="number" min="0" value="0"></div>
+        <div><label>Non-veg pax (₹999)</label><input name="nonveg_pax" type="number" min="0" value="0"></div>
+        <div><label>Time</label><input name="res_time" placeholder="9:30"></div>
+        <div><label>Mobile</label><input name="mobile" inputmode="tel"></div>
+        <div><label>Advance paid (₹)</label><input name="advance" type="number" min="0" value="0"></div>
+        <div><label>Status</label>
+          <select name="status"><option>Confirmed</option><option>Pending</option><option>Cancelled</option></select>
+        </div>
+        <div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+        <div class="full hint" id="billHint"></div>
+      </div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn red" id="saveBtn" value="default">Save reservation</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Config ----------
+const SUPABASE_URL = 'https://ffmpxdjbycpkqjzhvhfq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_LmUmfsE_w8hE-Avnw01CcA_S1CRPSM5';
+const GOAL = 100;
+const DATES = [ { iso:'2026-12-25', label:'25th Dec' }, { iso:'2026-12-26', label:'26th Dec' } ];
+const PRICE = { veg: 899, nonveg: 999 };
+const POLL_MS = 8000;
+
+// ---------- State ----------
+let pin = localStorage.getItem('zuc_pin') || '';
+let rows = [];
+let tab = 'all';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n||0).toLocaleString('en-IN');
+
+async function rpc(fn, body){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST',
+    headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`, 'Content-Type':'application/json' },
+    body: JSON.stringify(body)
+  });
+  const txt = await r.text();
+  const data = txt ? JSON.parse(txt) : null;
+  if(!r.ok){ const e = new Error(data?.message || r.statusText); e.code = data?.code; throw e; }
+  return data;
+}
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+// ---------- PIN ----------
+async function unlock(p){
+  try{
+    rows = await rpc('zuc_list', { p_pin:p });
+    pin = p; localStorage.setItem('zuc_pin', p);
+    $('#lockView').hidden = true; $('#appView').hidden = false;
+    render(); startPolling();
+    return true;
+  }catch(e){
+    $('#lockView').hidden = false; $('#appView').hidden = true;
+    $('#pinErr').textContent = e.code === '28000' ? 'Wrong PIN' : ('Could not connect: ' + e.message);
+    return false;
+  }
+}
+$('#pinBtn').onclick = () => unlock($('#pinInput').value.trim());
+$('#pinInput').onkeydown = e => { if(e.key==='Enter') $('#pinBtn').click(); };
+
+// ---------- Data refresh ----------
+let pollTimer;
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer = setInterval(refresh, POLL_MS);
+}
+async function refresh(){
+  try{ rows = await rpc('zuc_list', { p_pin:pin }); render(); }
+  catch(e){ $('#sync').textContent = 'Sync error: ' + e.message; }
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && pin) refresh(); });
+
+// ---------- Render ----------
+const pax = r => (r.veg_pax||0) + (r.nonveg_pax||0);
+const active = r => r.status !== 'Cancelled';
+
+function summary(list){
+  const a = list.filter(active);
+  return {
+    count: a.length,
+    pax: a.reduce((s,r)=>s+pax(r),0),
+    veg: a.reduce((s,r)=>s+(r.veg_pax||0),0),
+    nv: a.reduce((s,r)=>s+(r.nonveg_pax||0),0),
+    lunch: a.filter(r=>r.meal==='Lunch').length,
+    dinner: a.filter(r=>r.meal==='Dinner').length,
+    adv: a.reduce((s,r)=>s+Number(r.advance||0),0),
+    pending: list.filter(r=>r.status==='Pending').length
+  };
+}
+
+function render(){
+  const all = summary(rows);
+  $('#totalRes').textContent = all.count;
+  $('#goalLbl').textContent = GOAL;
+  const pct = Math.min(all.count/GOAL,1);
+  $('#ringArc').style.strokeDashoffset = 540.35*(1-pct);
+  $('#goalLeft').textContent = all.count >= GOAL ? '🎉 Goal reached!' : `${GOAL-all.count} to go · ${Math.round(pct*100)}%`;
+
+  $('#days').innerHTML = DATES.map(d => {
+    const s = summary(rows.filter(r=>r.res_date===d.iso));
+    return `<div class="card day">
+      <h3>${d.label}</h3>
+      <div class="big">${s.count} <small>reservations · ${s.pax} pax</small></div>
+      <div class="stats">
+        <div class="stat"><b>${s.lunch}</b><span>Lunch</span></div>
+        <div class="stat"><b>${s.dinner}</b><span>Dinner</span></div>
+        <div class="stat"><b><span class="veg">${s.veg}</span> / <span class="nv">${s.nv}</span></b><span>Veg / Non-veg</span></div>
+      </div>
+    </div>`;
+  }).join('') + `<div class="totals">
+      <div class="stat"><b>${all.pax}</b><span>Total guests</span></div>
+      <div class="stat"><b>${all.veg} / ${all.nv}</b><span>Veg / Non-veg</span></div>
+      <div class="stat"><b>${inr(all.adv)}</b><span>Advance collected</span></div>
+      <div class="stat"><b>${inr(all.veg*PRICE.veg + all.nv*PRICE.nonveg)}</b><span>Expected billing</span></div>
+    </div>`;
+
+  $('#tabs').innerHTML = [{iso:'all',label:'All'},...DATES].map(d =>
+    `<button class="${tab===d.iso?'on':''}" data-tab="${d.iso}">${d.label}</button>`).join('');
+
+  const q = $('#search').value.trim().toLowerCase();
+  const list = rows
+    .filter(r => tab==='all' || r.res_date===tab)
+    .filter(r => !q || (r.guest_name||'').toLowerCase().includes(q) || (r.mobile||'').includes(q))
+    .sort((a,b) => a.res_date.localeCompare(b.res_date) || (a.meal===b.meal?0:a.meal==='Lunch'?-1:1) || String(a.res_time).localeCompare(String(b.res_time)));
+
+  $('#rows').innerHTML = list.length ? list.map(r => {
+    const d = DATES.find(x=>x.iso===r.res_date)?.label || r.res_date;
+    const tel = (r.mobile||'').replace(/\D/g,'');
+    return `<tr class="${r.status==='Cancelled'?'cancelled':''}">
+      <td><b>${esc(r.guest_name)}</b>${r.notes?`<div class="hint">${esc(r.notes)}</div>`:''}</td>
+      <td>${esc(d)}</td>
+      <td>${esc(r.meal)}${r.res_time?` · ${esc(r.res_time)}`:''}</td>
+      <td><b>${pax(r)}</b> <span class="hint">(<span class="veg">${r.veg_pax}V</span> <span class="nv">${r.nonveg_pax}NV</span>)</span></td>
+      <td class="hide-m">${tel?`<a href="tel:${tel}">${esc(r.mobile)}</a> · <a href="https://wa.me/${tel.length===10?'91'+tel:tel}" target="_blank" rel="noopener">WA</a>`:''}</td>
+      <td class="hide-m">${inr(r.advance)}</td>
+      <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
+      <td class="actions"><button class="btn sm ghost" data-edit="${r.id}">Edit</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">No reservations yet. Tap “+ New reservation”.</td></tr>`;
+
+  $('#sync').textContent = 'Live · updated ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+$('#tabs').onclick = e => { const b=e.target.closest('[data-tab]'); if(b){ tab=b.dataset.tab; render(); } };
+$('#search').oninput = render;
+$('#rows').onclick = e => { const b=e.target.closest('[data-edit]'); if(b) openForm(rows.find(r=>String(r.id)===b.dataset.edit)); };
+
+// ---------- Form ----------
+const form = $('#form'), dlg = $('#dlg');
+$('#dateSeg').innerHTML = DATES.map((d,i)=>`<label><input type="radio" name="res_date" value="${d.iso}" ${i===0?'checked':''}><span>${d.label}</span></label>`).join('');
+
+function setVal(name, v){
+  const els = form.elements[name];
+  if(!els) return;
+  if(els instanceof RadioNodeList && els.length && els[0].type==='radio'){ [...els].forEach(x=>x.checked = x.value===v); }
+  else els.value = v ?? '';
+}
+
+function openForm(r){
+  form.reset(); $('#pasteBox').value=''; $('#pasteHint').textContent='Fields below fill in automatically. Check them, then save.';
+  $('#dlgTitle').textContent = r ? 'Edit reservation' : 'New reservation';
+  document.querySelector('.paste').style.display = r ? 'none' : '';
+  const old = $('#delBtn'); if(old) old.remove();
+  if(r){
+    ['id','guest_name','res_date','meal','veg_pax','nonveg_pax','res_time','mobile','advance','status','notes'].forEach(k=>setVal(k, r[k]));
+    const del = document.createElement('button');
+    del.type='button'; del.id='delBtn'; del.className='btn ghost'; del.textContent='Delete'; del.style.marginRight='auto'; del.style.color='#b3161c';
+    del.onclick = async () => {
+      if(!confirm(`Delete reservation for ${r.guest_name}? This cannot be undone. (Tip: set status to Cancelled instead to keep a record.)`)) return;
+      try{ await rpc('zuc_delete',{p_pin:pin,p_id:r.id}); dlg.close(); toast('Deleted'); refresh(); }catch(e){ alert(e.message); }
+    };
+    $('.dlg-f').prepend(del);
+  } else {
+    setVal('id','');
+    if(tab!=='all') setVal('res_date', tab);
+  }
+  bill(); dlg.showModal();
+}
+$('#addBtn').onclick = () => openForm(null);
+
+function bill(){
+  const v=+form.elements.veg_pax.value||0, n=+form.elements.nonveg_pax.value||0, a=+form.elements.advance.value||0;
+  const t=v*PRICE.veg+n*PRICE.nonveg;
+  $('#billHint').textContent = (v+n) ? `${v+n} pax · Bill ${inr(t)} · Balance due ${inr(Math.max(t-a,0))}` : '';
+}
+form.addEventListener('input', bill);
+
+form.addEventListener('submit', async e => {
+  if(e.submitter?.value !== 'default') return;
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(form));
+  if(!f.guest_name.trim()){ alert('Guest name is required'); return; }
+  if(+f.veg_pax + +f.nonveg_pax <= 0){ alert('Add at least 1 guest (veg or non-veg)'); return; }
+  const payload = {
+    id: f.id ? Number(f.id) : null,
+    res_date: f.res_date, guest_name: f.guest_name.trim(), meal: f.meal,
+    veg_pax: +f.veg_pax||0, nonveg_pax: +f.nonveg_pax||0,
+    res_time: f.res_time.trim() || null, mobile: f.mobile.trim() || null,
+    advance: +f.advance||0, status: f.status, notes: f.notes.trim() || null
+  };
+  const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    await rpc('zuc_save', { p_pin:pin, p:payload });
+    dlg.close(); toast(payload.id ? 'Reservation updated' : 'Reservation added 🎄'); refresh();
+  }catch(err){ alert('Could not save: ' + err.message); }
+  finally{ btn.disabled=false; btn.textContent='Save reservation'; }
+});
+
+// ---------- WhatsApp message parser ----------
+function parseMsg(t){
+  const out = {}; const low = t.toLowerCase();
+  const line = re => t.split(/\n/).find(l => re.test(l)) || '';
+
+  const dm = low.match(/date\W*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/) || low.match(/\b(2[4-9])\s*(?:st|nd|rd|th)?\s*(?:dec|\/12)/);
+  if(dm){ const day = String(+dm[1]).padStart(2,'0'); const iso = `2026-12-${day}`; if(DATES.some(d=>d.iso===iso)) out.res_date = iso; }
+
+  const nm = line(/name/i).replace(/^[\s\-*•]*/,'').replace(/.*?name\s*[-:–]*\s*/i,'').trim();
+  if(nm) out.guest_name = nm.replace(/\b\w/g, c=>c.toUpperCase());
+
+  const nv = low.match(/non[\s\-]*veg\D{0,4}(\d+)/);
+  const vg = low.replace(/non[\s\-]*veg/g,'NONVEG').match(/\bveg\D{0,4}(\d+)/);
+  const tp = low.match(/total\s*pax\D{0,4}(\d+)/) || low.match(/\bpax\D{0,4}(\d+)/);
+  let v = vg ? +vg[1] : null, n = nv ? +nv[1] : null; const total = tp ? +tp[1] : null;
+  if(total!=null){ if(v==null && n==null) n = total; else if(v==null) v = Math.max(total-n,0); else if(n==null) n = Math.max(total-v,0); }
+  if(v!=null) out.veg_pax = v; if(n!=null) out.nonveg_pax = n;
+
+  if(/lunch/.test(low)) out.meal='Lunch'; else if(/dinner/.test(low)) out.meal='Dinner';
+  const tm = line(/time/i).match(/(\d{1,2}(?:[:.]\d{2})?)\s*(am|pm)?/i);
+  if(tm) out.res_time = (tm[1].replace('.',':') + (tm[2]?' '+tm[2].toUpperCase():''));
+
+  const mob = t.replace(/[\s\-]/g,'').match(/(?:\+?91)?([6-9]\d{9})/);
+  if(mob) out.mobile = mob[1];
+
+  const adv = line(/(adv|adw|advance|booking amount|paid)/i).replace(/[,]/g,'').match(/(\d{2,7})/);
+  if(adv) out.advance = +adv[1];
+
+  if(/confirm/.test(low)) out.status='Confirmed'; else if(/pending|tentative/.test(low)) out.status='Pending'; else if(/cancel/.test(low)) out.status='Cancelled';
+  return out;
+}
+$('#pasteBox').addEventListener('input', e => {
+  const p = parseMsg(e.target.value); const keys = Object.keys(p);
+  keys.forEach(k => setVal(k, p[k])); bill();
+  $('#pasteHint').textContent = keys.length ? `Filled ${keys.length} fields — check them, then save.` : 'Could not read that message, fill the fields manually.';
+});
+
+// ---------- Boot ----------
+if(pin) unlock(pin); else $('#lockView').hidden = false;
+</script>
+</body>
+</html>
