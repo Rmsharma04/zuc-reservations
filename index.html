@@ -110,20 +110,11 @@
   <div class="small">ZHINGALALA'S UNLIMITED</div>
   <h1>Christmas</h1>
   <div class="ed">EDITION 4 · RESERVATIONS</div>
-  <div><button class="btn gold top-add" id="addBtnTop" hidden>+ New reservation</button></div>
+  <div><button class="btn gold top-add" id="addBtnTop">+ New reservation</button></div>
 </header>
 
 <main>
-  <!-- PIN gate -->
-  <section id="lockView" class="card lock" hidden>
-    <h2 style="margin:0">Staff access</h2>
-    <p class="hint">Enter the team PIN to view and add reservations.</p>
-    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
-    <div class="err" id="pinErr"></div>
-    <button class="btn red" id="pinBtn" style="width:100%">Unlock</button>
-  </section>
-
-  <div id="appView" hidden>
+  <div id="appView">
     <section class="hero">
       <div class="card goal">
         <div class="ring">
@@ -203,7 +194,6 @@ const PRICE = { veg: 899, nonveg: 999 };
 const POLL_MS = 8000;
 
 // ---------- State ----------
-let pin = localStorage.getItem('zuc_pin') || '';
 let rows = [];
 let tab = 'all';
 const $ = s => document.querySelector(s);
@@ -224,22 +214,6 @@ async function rpc(fn, body){
 
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
 
-// ---------- PIN ----------
-async function unlock(p){
-  try{
-    rows = await rpc('zuc_list', { p_pin:p });
-    pin = p; localStorage.setItem('zuc_pin', p);
-    $('#lockView').hidden = true; $('#appView').hidden = false; $('#addBtnTop').hidden = false;
-    render(); startPolling();
-    return true;
-  }catch(e){
-    $('#lockView').hidden = false; $('#appView').hidden = true;
-    $('#pinErr').textContent = e.code === '28000' ? 'Wrong PIN' : ('Could not connect: ' + e.message);
-    return false;
-  }
-}
-$('#pinBtn').onclick = () => unlock($('#pinInput').value.trim());
-$('#pinInput').onkeydown = e => { if(e.key==='Enter') $('#pinBtn').click(); };
 
 // ---------- Data refresh ----------
 let pollTimer;
@@ -248,10 +222,10 @@ function startPolling(){
   pollTimer = setInterval(refresh, POLL_MS);
 }
 async function refresh(){
-  try{ rows = await rpc('zuc_list', { p_pin:pin }); render(); }
+  try{ rows = await rpc('zuc_list', {}); render(); }
   catch(e){ $('#sync').textContent = 'Sync error: ' + e.message; }
 }
-document.addEventListener('visibilitychange', () => { if(!document.hidden && pin) refresh(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
 
 // ---------- Render ----------
 const pax = r => (r.veg_pax||0) + (r.nonveg_pax||0);
@@ -348,7 +322,7 @@ function openForm(r){
     del.type='button'; del.id='delBtn'; del.className='btn ghost'; del.textContent='Delete'; del.style.marginRight='auto'; del.style.color='#b3161c';
     del.onclick = async () => {
       if(!confirm(`Delete reservation for ${r.guest_name}? This cannot be undone. (Tip: set status to Cancelled instead to keep a record.)`)) return;
-      try{ await rpc('zuc_delete',{p_pin:pin,p_id:r.id}); dlg.close(); toast('Deleted'); refresh(); }catch(e){ alert(e.message); }
+      try{ await rpc('zuc_delete',{p_id:r.id}); dlg.close(); toast('Deleted'); refresh(); }catch(e){ alert(e.message); }
     };
     $('.dlg-f').prepend(del);
   } else {
@@ -381,7 +355,7 @@ form.addEventListener('submit', async e => {
   };
   const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='Saving…';
   try{
-    await rpc('zuc_save', { p_pin:pin, p:payload });
+    await rpc('zuc_save', { p:payload });
     dlg.close(); toast(payload.id ? 'Reservation updated' : 'Reservation added 🎄'); refresh();
   }catch(err){ alert('Could not save: ' + err.message); }
   finally{ btn.disabled=false; btn.textContent='Save reservation'; }
@@ -424,7 +398,7 @@ $('#pasteBox').addEventListener('input', e => {
 });
 
 // ---------- Boot ----------
-if(pin) unlock(pin); else $('#lockView').hidden = false;
+render(); refresh(); startPolling();
 </script>
 </body>
 </html>
