@@ -29,6 +29,7 @@
   .ring .num b{font-size:56px;line-height:1;color:var(--red)}
   .ring .num span{font-size:13px;color:var(--muted)}
   .goal .lbl{font-weight:600;margin-top:8px}
+  .top-add{margin-top:14px;font-size:16px;padding:12px 26px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
   .goal .left{font-size:13px;color:var(--muted)}
 
   .days{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -109,6 +110,7 @@
   <div class="small">ZHINGALALA'S UNLIMITED</div>
   <h1>Christmas</h1>
   <div class="ed">EDITION 4 · RESERVATIONS</div>
+  <div><button class="btn gold top-add" id="addBtnTop" hidden>+ New reservation</button></div>
 </header>
 
 <main>
@@ -130,7 +132,7 @@
             <circle id="ringArc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .8s"/>
             <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b3161c"/><stop offset="1" stop-color="#e9c46a"/></linearGradient></defs>
           </svg>
-          <div class="num"><b id="totalRes">0</b><span>of <span id="goalLbl">100</span> reservations</span></div>
+          <div class="num"><b id="totalRes">0</b><span>of <span id="goalLbl">200</span> reservations</span></div>
         </div>
         <div class="lbl">Total Reservations</div>
         <div class="left" id="goalLeft"></div>
@@ -148,7 +150,7 @@
     <section class="card" style="padding:8px 8px 4px;overflow-x:auto">
       <table>
         <thead><tr>
-          <th>Guest</th><th>Date</th><th>Meal</th><th>Pax</th><th class="hide-m">Mobile</th><th class="hide-m">Advance</th><th>Status</th><th></th>
+          <th>Guest</th><th>Date</th><th>Time</th><th>Pax</th><th class="hide-m">Mobile</th><th class="hide-m">Advance</th><th>Status</th><th></th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -170,12 +172,6 @@
       <div class="grid">
         <div class="full"><label>Guest name *</label><input name="guest_name" required></div>
         <div class="full"><label>Date *</label><div class="seg" id="dateSeg"></div></div>
-        <div class="full"><label>Meal</label>
-          <div class="seg">
-            <label><input type="radio" name="meal" value="Lunch"><span>Lunch</span></label>
-            <label><input type="radio" name="meal" value="Dinner" checked><span>Dinner</span></label>
-          </div>
-        </div>
         <div><label>Veg pax (₹899)</label><input name="veg_pax" type="number" min="0" value="0"></div>
         <div><label>Non-veg pax (₹999)</label><input name="nonveg_pax" type="number" min="0" value="0"></div>
         <div><label>Time</label><input name="res_time" placeholder="9:30"></div>
@@ -201,7 +197,7 @@
 // ---------- Config ----------
 const SUPABASE_URL = 'https://ffmpxdjbycpkqjzhvhfq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_LmUmfsE_w8hE-Avnw01CcA_S1CRPSM5';
-const GOAL = 100;
+const GOAL = 200;
 const DATES = [ { iso:'2026-12-25', label:'25th Dec' }, { iso:'2026-12-26', label:'26th Dec' } ];
 const PRICE = { veg: 899, nonveg: 999 };
 const POLL_MS = 8000;
@@ -233,7 +229,7 @@ async function unlock(p){
   try{
     rows = await rpc('zuc_list', { p_pin:p });
     pin = p; localStorage.setItem('zuc_pin', p);
-    $('#lockView').hidden = true; $('#appView').hidden = false;
+    $('#lockView').hidden = true; $('#appView').hidden = false; $('#addBtnTop').hidden = false;
     render(); startPolling();
     return true;
   }catch(e){
@@ -268,8 +264,6 @@ function summary(list){
     pax: a.reduce((s,r)=>s+pax(r),0),
     veg: a.reduce((s,r)=>s+(r.veg_pax||0),0),
     nv: a.reduce((s,r)=>s+(r.nonveg_pax||0),0),
-    lunch: a.filter(r=>r.meal==='Lunch').length,
-    dinner: a.filter(r=>r.meal==='Dinner').length,
     adv: a.reduce((s,r)=>s+Number(r.advance||0),0),
     pending: list.filter(r=>r.status==='Pending').length
   };
@@ -289,9 +283,9 @@ function render(){
       <h3>${d.label}</h3>
       <div class="big">${s.count} <small>reservations · ${s.pax} pax</small></div>
       <div class="stats">
-        <div class="stat"><b>${s.lunch}</b><span>Lunch</span></div>
-        <div class="stat"><b>${s.dinner}</b><span>Dinner</span></div>
-        <div class="stat"><b><span class="veg">${s.veg}</span> / <span class="nv">${s.nv}</span></b><span>Veg / Non-veg</span></div>
+        <div class="stat"><b class="veg">${s.veg}</b><span>Veg pax</span></div>
+        <div class="stat"><b class="nv">${s.nv}</b><span>Non-veg pax</span></div>
+        <div class="stat"><b>${inr(s.adv)}</b><span>Advance</span></div>
       </div>
     </div>`;
   }).join('') + `<div class="totals">
@@ -308,7 +302,7 @@ function render(){
   const list = rows
     .filter(r => tab==='all' || r.res_date===tab)
     .filter(r => !q || (r.guest_name||'').toLowerCase().includes(q) || (r.mobile||'').includes(q))
-    .sort((a,b) => a.res_date.localeCompare(b.res_date) || (a.meal===b.meal?0:a.meal==='Lunch'?-1:1) || String(a.res_time).localeCompare(String(b.res_time)));
+    .sort((a,b) => a.res_date.localeCompare(b.res_date) || String(a.res_time).localeCompare(String(b.res_time)));
 
   $('#rows').innerHTML = list.length ? list.map(r => {
     const d = DATES.find(x=>x.iso===r.res_date)?.label || r.res_date;
@@ -316,7 +310,7 @@ function render(){
     return `<tr class="${r.status==='Cancelled'?'cancelled':''}">
       <td><b>${esc(r.guest_name)}</b>${r.notes?`<div class="hint">${esc(r.notes)}</div>`:''}</td>
       <td>${esc(d)}</td>
-      <td>${esc(r.meal)}${r.res_time?` · ${esc(r.res_time)}`:''}</td>
+      <td>${esc(r.res_time||'')}</td>
       <td><b>${pax(r)}</b> <span class="hint">(<span class="veg">${r.veg_pax}V</span> <span class="nv">${r.nonveg_pax}NV</span>)</span></td>
       <td class="hide-m">${tel?`<a href="tel:${tel}">${esc(r.mobile)}</a> · <a href="https://wa.me/${tel.length===10?'91'+tel:tel}" target="_blank" rel="noopener">WA</a>`:''}</td>
       <td class="hide-m">${inr(r.advance)}</td>
@@ -349,7 +343,7 @@ function openForm(r){
   document.querySelector('.paste').style.display = r ? 'none' : '';
   const old = $('#delBtn'); if(old) old.remove();
   if(r){
-    ['id','guest_name','res_date','meal','veg_pax','nonveg_pax','res_time','mobile','advance','status','notes'].forEach(k=>setVal(k, r[k]));
+    ['id','guest_name','res_date','veg_pax','nonveg_pax','res_time','mobile','advance','status','notes'].forEach(k=>setVal(k, r[k]));
     const del = document.createElement('button');
     del.type='button'; del.id='delBtn'; del.className='btn ghost'; del.textContent='Delete'; del.style.marginRight='auto'; del.style.color='#b3161c';
     del.onclick = async () => {
@@ -363,7 +357,7 @@ function openForm(r){
   }
   bill(); dlg.showModal();
 }
-$('#addBtn').onclick = () => openForm(null);
+$('#addBtn').onclick = $('#addBtnTop').onclick = () => openForm(null);
 
 function bill(){
   const v=+form.elements.veg_pax.value||0, n=+form.elements.nonveg_pax.value||0, a=+form.elements.advance.value||0;
@@ -380,7 +374,7 @@ form.addEventListener('submit', async e => {
   if(+f.veg_pax + +f.nonveg_pax <= 0){ alert('Add at least 1 guest (veg or non-veg)'); return; }
   const payload = {
     id: f.id ? Number(f.id) : null,
-    res_date: f.res_date, guest_name: f.guest_name.trim(), meal: f.meal,
+    res_date: f.res_date, guest_name: f.guest_name.trim(), meal: 'Dinner',
     veg_pax: +f.veg_pax||0, nonveg_pax: +f.nonveg_pax||0,
     res_time: f.res_time.trim() || null, mobile: f.mobile.trim() || null,
     advance: +f.advance||0, status: f.status, notes: f.notes.trim() || null
@@ -411,7 +405,6 @@ function parseMsg(t){
   if(total!=null){ if(v==null && n==null) n = total; else if(v==null) v = Math.max(total-n,0); else if(n==null) n = Math.max(total-v,0); }
   if(v!=null) out.veg_pax = v; if(n!=null) out.nonveg_pax = n;
 
-  if(/lunch/.test(low)) out.meal='Lunch'; else if(/dinner/.test(low)) out.meal='Dinner';
   const tm = line(/time/i).match(/(\d{1,2}(?:[:.]\d{2})?)\s*(am|pm)?/i);
   if(tm) out.res_time = (tm[1].replace('.',':') + (tm[2]?' '+tm[2].toUpperCase():''));
 
