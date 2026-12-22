@@ -40,7 +40,9 @@
   .stat{background:#fff;border:1px solid #f0dfc0;border-radius:10px;padding:8px;text-align:center}
   .stat b{display:block;font-size:20px}
   .stat>span{font-size:11px;color:var(--muted)}
-  .totals{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .totals{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .stat.warn{background:#fff3d6;border-color:#e8c46a}
+  .stat.warn b{color:#9a6b00}
   .totals .stat{background:var(--red-2);color:var(--cream);border-color:var(--gold-2)}
   .totals .stat>span{color:var(--gold)}
 
@@ -100,6 +102,7 @@
     .hero{grid-template-columns:1fr}
     .days{grid-template-columns:1fr}
     .totals{grid-template-columns:repeat(2,1fr)}
+    .totals .stat:last-child{grid-column:1/-1}
     .hide-m{display:none}
     td,th{padding:8px 5px;font-size:13px}
   }
@@ -123,9 +126,9 @@
             <circle id="ringArc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .8s"/>
             <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b3161c"/><stop offset="1" stop-color="#e9c46a"/></linearGradient></defs>
           </svg>
-          <div class="num"><b id="totalRes">0</b><span>of <span id="goalLbl">200</span> reservations</span></div>
+          <div class="num"><b id="totalRes">0</b><span>of <span id="goalLbl">200</span> guests</span></div>
         </div>
-        <div class="lbl">Total Reservations</div>
+        <div class="lbl">Total Guests</div>
         <div class="left" id="goalLeft"></div>
       </div>
 
@@ -239,33 +242,35 @@ function summary(list){
     veg: a.reduce((s,r)=>s+(r.veg_pax||0),0),
     nv: a.reduce((s,r)=>s+(r.nonveg_pax||0),0),
     adv: a.reduce((s,r)=>s+Number(r.advance||0),0),
-    pending: list.filter(r=>r.status==='Pending').length
+    pending: list.filter(r=>r.status==='Pending').length,
+    advPending: a.filter(r=>!(Number(r.advance)>0)).length
   };
 }
 
 function render(){
   const all = summary(rows);
-  $('#totalRes').textContent = all.count;
+  $('#totalRes').textContent = all.pax;
   $('#goalLbl').textContent = GOAL;
-  const pct = Math.min(all.count/GOAL,1);
+  const pct = Math.min(all.pax/GOAL,1);
   $('#ringArc').style.strokeDashoffset = 540.35*(1-pct);
-  $('#goalLeft').textContent = all.count >= GOAL ? '🎉 Goal reached!' : `${GOAL-all.count} to go · ${Math.round(pct*100)}%`;
+  $('#goalLeft').textContent = all.pax >= GOAL ? '🎉 Goal reached!' : `${GOAL-all.pax} to go · ${Math.round(pct*100)}% · ${all.count} reservations`;
 
   $('#days').innerHTML = DATES.map(d => {
     const s = summary(rows.filter(r=>r.res_date===d.iso));
     return `<div class="card day">
       <h3>${d.label}</h3>
-      <div class="big">${s.count} <small>reservations · ${s.pax} pax</small></div>
+      <div class="big">${s.pax} <small>guests · ${s.count} reservations</small></div>
       <div class="stats">
-        <div class="stat"><b class="veg">${s.veg}</b><span>Veg pax</span></div>
-        <div class="stat"><b class="nv">${s.nv}</b><span>Non-veg pax</span></div>
-        <div class="stat"><b>${inr(s.adv)}</b><span>Advance</span></div>
+        <div class="stat"><b><span class="veg">${s.veg}</span> / <span class="nv">${s.nv}</span></b><span>Veg / Non-veg</span></div>
+        <div class="stat"><b>${inr(s.adv)}</b><span>Advance collected</span></div>
+        <div class="stat ${s.advPending?'warn':''}"><b>${s.advPending}</b><span>Advance pending</span></div>
       </div>
     </div>`;
   }).join('') + `<div class="totals">
-      <div class="stat"><b>${all.pax}</b><span>Total guests</span></div>
+      <div class="stat"><b>${all.count}</b><span>Reservations</span></div>
       <div class="stat"><b>${all.veg} / ${all.nv}</b><span>Veg / Non-veg</span></div>
       <div class="stat"><b>${inr(all.adv)}</b><span>Advance collected</span></div>
+      <div class="stat"><b>${all.advPending}</b><span>Advance pending</span></div>
       <div class="stat"><b>${inr(all.veg*PRICE.veg + all.nv*PRICE.nonveg)}</b><span>Expected billing</span></div>
     </div>`;
 
