@@ -10,7 +10,7 @@ create table public.reservations (
   res_time text,
   mobile text,
   advance numeric not null default 0,
-  status text not null default 'Confirmed' check (status in ('Confirmed','Pending','Cancelled')),
+  status text not null default 'Pending' check (status in ('Paid','Pending','Walk-in','Cancelled')),
   notes text
 );
 alter table public.reservations enable row level security;

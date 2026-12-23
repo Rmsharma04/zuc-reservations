@@ -77,7 +77,8 @@
   td{padding:10px 8px;border-bottom:1px solid #f1e5cc;vertical-align:middle}
   tr.cancelled td{opacity:.45;text-decoration:line-through}
   .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600}
-  .pill.Confirmed{background:#e3f3e4;color:var(--green)}
+  .pill.Paid{background:#e3f3e4;color:var(--green)}
+  .pill.Walk-in{background:#e1ecfb;color:#1f5fae}
   .pill.Pending{background:#fff3d6;color:#9a6b00}
   .pill.Cancelled{background:#f6dcdc;color:#a01818}
   .veg{color:var(--green);font-weight:600}.nv{color:#b3161c;font-weight:600}
@@ -193,7 +194,7 @@
         <div><label>Mobile</label><input name="mobile" inputmode="tel"></div>
         <div><label>Advance paid (₹)</label><input name="advance" type="number" min="0" value="0"></div>
         <div><label>Status</label>
-          <select name="status"><option>Confirmed</option><option>Pending</option><option>Cancelled</option></select>
+          <select name="status"><option>Pending</option><option>Paid</option><option>Walk-in</option><option>Cancelled</option></select>
         </div>
         <div class="full"><label>Source</label>
           <div class="seg wrap">
@@ -375,6 +376,8 @@ function bill(){
   $('#billHint').textContent = (v+n) ? `${v+n} pax · Bill ${inr(t)} · Balance due ${inr(Math.max(t-a,0))}` : '';
 }
 form.addEventListener('input', bill);
+// Entering an advance on a Pending booking marks it Paid
+form.elements.advance.addEventListener('input', () => { if(+form.elements.advance.value>0 && form.elements.status.value==='Pending') form.elements.status.value='Paid'; });
 
 form.addEventListener('submit', async e => {
   if(e.submitter?.value !== 'default') return;
@@ -424,7 +427,10 @@ function parseMsg(t){
   const adv = line(/(adv|adw|advance|booking amount|paid)/i).replace(/[,]/g,'').match(/(\d{2,7})/);
   if(adv) out.advance = +adv[1];
 
-  if(/confirm/.test(low)) out.status='Confirmed'; else if(/pending|tentative/.test(low)) out.status='Pending'; else if(/cancel/.test(low)) out.status='Cancelled';
+  if(/cancel/.test(low)) out.status='Cancelled';
+  else if(/walk[\s\-]*in/.test(low)) out.status='Walk-in';
+  else if(/\bpaid\b|confirm/.test(low) || out.advance>0) out.status='Paid';
+  else out.status='Pending';
   return out;
 }
 $('#pasteBox').addEventListener('input', e => {
