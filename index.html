@@ -100,6 +100,9 @@
   .seg{display:flex;gap:6px}
   .seg label{flex:1;margin:0;text-align:center;padding:8px;border:1px solid #dcc79f;border-radius:10px;cursor:pointer;background:#fff;color:var(--ink);font-size:13px}
   .seg input{display:none}
+  .seg.wrap{flex-wrap:wrap}
+  .seg.wrap label{flex:1 1 auto;padding:7px 10px}
+  .src{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:600;background:#f3e6c8;color:#7a5a1e;vertical-align:middle}
   .seg input:checked+span{font-weight:700}
   .seg label:has(input:checked){background:var(--gold);border-color:var(--gold-2)}
   .dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;background:var(--card);border-top:1px solid #f0dfc0}
@@ -191,6 +194,15 @@
         <div><label>Advance paid (₹)</label><input name="advance" type="number" min="0" value="0"></div>
         <div><label>Status</label>
           <select name="status"><option>Confirmed</option><option>Pending</option><option>Cancelled</option></select>
+        </div>
+        <div class="full"><label>Source</label>
+          <div class="seg wrap">
+            <label><input type="radio" name="source" value="Regular"><span>Regular</span></label>
+            <label><input type="radio" name="source" value="WhatsApp"><span>WhatsApp</span></label>
+            <label><input type="radio" name="source" value="Word of mouth"><span>Word of mouth</span></label>
+            <label><input type="radio" name="source" value="Ads"><span>Ads</span></label>
+            <label><input type="radio" name="source" value="Others"><span>Others</span></label>
+          </div>
         </div>
         <div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
         <div class="full hint" id="billHint"></div>
@@ -305,7 +317,7 @@ function render(){
     const d = DATES.find(x=>x.iso===r.res_date)?.label || r.res_date;
     const tel = (r.mobile||'').replace(/\D/g,'');
     return `<tr class="${r.status==='Cancelled'?'cancelled':''}">
-      <td><b>${esc(r.guest_name)}</b>${r.notes?`<div class="hint">${esc(r.notes)}</div>`:''}</td>
+      <td><b>${esc(r.guest_name)}</b>${r.source?`<span class="src">${esc(r.source)}</span>`:''}${r.notes?`<div class="hint">${esc(r.notes)}</div>`:''}</td>
       <td>${esc(d)}</td>
       <td>${esc(r.res_time||'')}</td>
       <td><b>${pax(r)}</b> <span class="hint">(<span class="veg">${r.veg_pax}V</span> <span class="nv">${r.nonveg_pax}NV</span>)</span></td>
@@ -340,7 +352,7 @@ function openForm(r){
   document.querySelector('.paste').style.display = r ? 'none' : '';
   const old = $('#delBtn'); if(old) old.remove();
   if(r){
-    ['id','guest_name','res_date','veg_pax','nonveg_pax','res_time','mobile','advance','status','notes'].forEach(k=>setVal(k, r[k]));
+    ['id','guest_name','res_date','veg_pax','nonveg_pax','res_time','mobile','advance','status','notes','source'].forEach(k=>setVal(k, r[k]));
     const del = document.createElement('button');
     del.type='button'; del.id='delBtn'; del.className='btn ghost'; del.textContent='Delete'; del.style.marginRight='auto'; del.style.color='#b3161c';
     del.onclick = async () => {
@@ -375,7 +387,7 @@ form.addEventListener('submit', async e => {
     res_date: f.res_date, guest_name: f.guest_name.trim(), meal: 'Dinner',
     veg_pax: +f.veg_pax||0, nonveg_pax: +f.nonveg_pax||0,
     res_time: f.res_time.trim() || null, mobile: f.mobile.trim() || null,
-    advance: +f.advance||0, status: f.status, notes: f.notes.trim() || null
+    advance: +f.advance||0, status: f.status, notes: f.notes.trim() || null, source: f.source || null
   };
   const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='Saving…';
   try{

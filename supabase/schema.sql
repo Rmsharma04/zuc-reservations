@@ -16,3 +16,7 @@ create table public.reservations (
 alter table public.reservations enable row level security;
 revoke all on public.reservations from anon, authenticated;
 -- Access goes through the functions zuc_list(), zuc_save(jsonb), zuc_delete(bigint) (security definer).
+
+-- Added later: booking source
+alter table public.reservations add column source text
+  check (source in ('Regular','WhatsApp','Word of mouth','Ads','Others'));
